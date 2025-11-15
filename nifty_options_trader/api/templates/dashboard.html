@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nifty Options Trading Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+        }
+        
+        .stat-card h3 {
+            color: #6c757d;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-card.profit .value {
+            color: #28a745;
+        }
+        
+        .stat-card.loss .value {
+            color: #dc3545;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .badge.success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge.danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .badge.warning {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .badge.info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-indicator.active {
+            background: #28a745;
+            box-shadow: 0 0 10px #28a745;
+        }
+        
+        .status-indicator.inactive {
+            background: #dc3545;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-size: 1.2em;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .profit-cell {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .loss-cell {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: 0.9em;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Nifty Options Trading Dashboard</h1>
+            <p>Opening Range Breakout Strategy</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>💰 Capital</h3>
+                <div class="value" id="capital">₹1,00,000</div>
+            </div>
+            
+            <div class="stat-card profit">
+                <h3>📈 Today's P&L</h3>
+                <div class="value" id="today-pnl">₹0</div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>📊 Total Trades</h3>
+                <div class="value" id="total-trades">0</div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>🎯 Win Rate</h3>
+                <div class="value" id="win-rate">0%</div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>📉 Max Drawdown</h3>
+                <div class="value" id="max-drawdown">₹0</div>
+            </div>
+            
+            <div class="stat-card">
+                <h3>⚡ System Status</h3>
+                <div class="value">
+                    <span class="status-indicator active"></span>
+                    <span id="system-status">Active</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <h2 class="section-title">📋 Today's Trades</h2>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh</button>
+                <button class="btn btn-secondary" onclick="viewBacktest()">📊 View Backtest</button>
+                <button class="btn btn-secondary" onclick="exportTrades()">💾 Export CSV</button>
+            </div>
+            
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading trades...</p>
+            </div>
+            
+            <table id="trades-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Direction</th>
+                        <th>Option</th>
+                        <th>Entry ₹</th>
+                        <th>Exit ₹</th>
+                        <th>Quantity</th>
+                        <th>P&L</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="trades-body">
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: #6c757d;">
+                            No trades today. Waiting for breakout signal...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <p>Last updated: <span id="last-update">--:--:--</span></p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                ⚠️ Trading involves risk. Past performance doesn't guarantee future results.
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Auto-refresh every 30 seconds
+        setInterval(refreshData, 30000);
+        
+        // Load data on page load
+        window.onload = function() {
+            refreshData();
+        };
+        
+        async function refreshData() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+            
+            try {
+                // Fetch today's trades
+                const response = await fetch('/api/trades/today');
+                const trades = await response.json();
+                
+                updateStats(trades);
+                updateTradesTable(trades);
+                
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                alert('Error loading data. Please check connection.');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        function updateStats(trades) {
+            // Calculate stats
+            let totalPnL = 0;
+            let wins = 0;
+            
+            trades.forEach(trade => {
+                const pnl = trade.net_pnl || 0;
+                totalPnL += pnl;
+                if (pnl > 0) wins++;
+            });
+            
+            // Update display
+            document.getElementById('total-trades').textContent = trades.length;
+            document.getElementById('today-pnl').textContent = `₹${totalPnL.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            
+            // Color code P&L
+            const pnlCard = document.getElementById('today-pnl').parentElement;
+            if (totalPnL > 0) {
+                pnlCard.classList.add('profit');
+                pnlCard.classList.remove('loss');
+            } else if (totalPnL < 0) {
+                pnlCard.classList.add('loss');
+                pnlCard.classList.remove('profit');
+            }
+            
+            // Win rate
+            const winRate = trades.length > 0 ? (wins / trades.length * 100).toFixed(1) : 0;
+            document.getElementById('win-rate').textContent = `${winRate}%`;
+        }
+        
+        function updateTradesTable(trades) {
+            const tbody = document.getElementById('trades-body');
+            tbody.innerHTML = '';
+            
+            if (trades.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: #6c757d;">
+                            No trades today. Waiting for breakout signal...
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            trades.forEach(trade => {
+                const pnl = trade.net_pnl || 0;
+                const pnlClass = pnl >= 0 ? 'profit-cell' : 'loss-cell';
+                
+                const statusBadge = getStatusBadge(trade.exit_reason || 'OPEN');
+                const directionBadge = trade.breakout_direction === 'UP' ? 
+                    '<span class="badge success">↑ UP</span>' : 
+                    '<span class="badge danger">↓ DOWN</span>';
+                
+                const row = `
+                    <tr>
+                        <td>${formatTime(trade.entry_time)}</td>
+                        <td>${directionBadge}</td>
+                        <td>${trade.option_type} ${trade.strike_price}</td>
+                        <td>₹${trade.entry_price.toFixed(2)}</td>
+                        <td>${trade.exit_price ? '₹' + trade.exit_price.toFixed(2) : '-'}</td>
+                        <td>${trade.quantity}</td>
+                        <td class="${pnlClass}">₹${pnl.toFixed(2)}</td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+                
+                tbody.innerHTML += row;
+            });
+        }
+        
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function getStatusBadge(status) {
+            const badges = {
+                'TARGET': '<span class="badge success">✓ Target</span>',
+                'STOPLOSS': '<span class="badge danger">✗ Stop Loss</span>',
+                'EOD': '<span class="badge warning">⏰ EOD</span>',
+                'OPEN': '<span class="badge info">◉ Open</span>',
+                'FILLED': '<span class="badge success">✓ Filled</span>'
+            };
+            
+            return badges[status] || `<span class="badge">${status}</span>`;
+        }
+        
+        function viewBacktest() {
+            window.open('/api/backtest', '_blank');
+        }
+        
+        async function exportTrades() {
+            try {
+                const response = await fetch('/api/trades/today');
+                const trades = await response.json();
+                
+                // Convert to CSV
+                const csv = convertToCSV(trades);
+                
+                // Download
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `trades_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+                
+                alert('✓ Trades exported successfully!');
+            } catch (error) {
+                console.error('Error exporting trades:', error);
+                alert('Error exporting trades');
+            }
+        }
+        
+        function convertToCSV(trades) {
+            const headers = ['Date', 'Time', 'Option Type', 'Strike', 'Entry', 'Exit', 'Quantity', 'P&L', 'Status'];
+            const rows = trades.map(t => [
+                new Date(t.entry_time).toLocaleDateString(),
+                new Date(t.entry_time).toLocaleTimeString(),
+                t.option_type,
+                t.strike_price,
+                t.entry_price,
+                t.exit_price || '-',
+                t.quantity,
+                t.net_pnl || 0,
+                t.exit_reason || 'OPEN'
+            ]);
+            
+            return [headers, ...rows].map(row => row.join(',')).join('\n');
+        }
+    </script>
+</body>
+</html>

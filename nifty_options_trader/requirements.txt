@@ -1,0 +1,47 @@
+# Core Dependencies
+fastapi
+uvicorn
+python-dotenv
+requests
+pandas
+numpy
+
+# Data & Analysis
+yfinance
+pandas-ta
+
+# Database
+sqlalchemy
+
+# API & Web
+pydantic
+jinja2
+python-multipart
+
+# Utilities
+python-dateutil
+pytz
+
+# Logging & Monitoring
+loguru
+
+# Visualization
+matplotlib
+seaborn
+plotly
+
+# Excel/CSV
+openpyxl
+
+# Testing
+pytest
+pytest-asyncio
+
+# HTTP Client
+httpx
+
+# Schedule jobs
+schedule
+
+# Dhanhq API (if available via pip, otherwise manual)
+# dhanhq==1.0.0  # Install manually if not on PyPI
